@@ -1,0 +1,176 @@
+.app {
+  width: min(900px, 100%);
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 3rem;
+}
+
+.app-header {
+  margin-bottom: 1.75rem;
+  text-align: center;
+}
+
+.tag {
+  margin: 0;
+  color: #ff2bd6;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.75rem;
+}
+
+h1 {
+  margin: 0.35rem 0 0.5rem;
+  font-size: clamp(1.9rem, 5vw, 3rem);
+  color: #ff7de9;
+  text-shadow: 0 0 12px rgba(255, 43, 214, 0.5);
+}
+
+.subtitle {
+  margin: 0;
+  color: #b8afd6;
+}
+
+.game-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.game-card {
+  background: rgba(20, 8, 38, 0.75);
+  border: 1px solid rgba(255, 43, 214, 0.35);
+  border-radius: 14px;
+  padding: 1rem;
+  box-shadow: 0 0 28px rgba(255, 43, 214, 0.12);
+}
+
+.matchup-label {
+  margin: 0 0 0.75rem;
+  color: #fba8ed;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
+
+.teams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.team-button {
+  border: 1px solid rgba(89, 232, 255, 0.35);
+  background: rgba(6, 11, 30, 0.75);
+  color: #d6ecff;
+  border-radius: 10px;
+  padding: 0.85rem 0.75rem;
+  text-align: left;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.team-button:hover {
+  border-color: rgba(89, 232, 255, 0.7);
+}
+
+.team-button.picked {
+  background: rgba(0, 241, 255, 0.2);
+  border-color: #00f1ff;
+  color: #7ff8ff;
+  box-shadow: 0 0 18px rgba(0, 241, 255, 0.45);
+}
+
+.team-meta {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  color: #aa9ecf;
+}
+
+.confidence-row {
+  margin-top: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.confidence-row label {
+  color: #f3c8fb;
+  font-size: 0.85rem;
+}
+
+.confidence-select {
+  border: 1px solid rgba(255, 43, 214, 0.45);
+  background: rgba(14, 5, 30, 0.92);
+  color: #e8dcff;
+  border-radius: 8px;
+  padding: 0.45rem 0.55rem;
+}
+
+.confidence-select:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.assignments {
+  margin-top: 1.3rem;
+  border: 1px solid rgba(89, 232, 255, 0.35);
+  border-radius: 14px;
+  padding: 1rem;
+  background: rgba(8, 18, 36, 0.7);
+}
+
+.assignments h2 {
+  margin: 0 0 0.6rem;
+  color: #8ef3ff;
+  font-size: 1.1rem;
+}
+
+.ready-indicator {
+  margin: 0 0 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.ready-indicator.ready {
+  color: #7ff8ff;
+  text-shadow: 0 0 10px rgba(0, 241, 255, 0.5);
+}
+
+.ready-indicator.not-ready {
+  color: #ffb7ee;
+}
+
+.assignments ul {
+  margin: 0;
+  padding-left: 1rem;
+  display: grid;
+  gap: 0.4rem;
+  color: #cdf2ff;
+}
+
+.warning {
+  margin: 0 0 0.6rem;
+  color: #ff9ce9;
+}
+
+.empty {
+  margin: 0;
+  color: #b8afd6;
+}
+
+@media (max-width: 720px) {
+  .teams {
+    grid-template-columns: 1fr;
+  }
+
+  .confidence-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .confidence-select {
+    width: 100%;
+  }
+}
