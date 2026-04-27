@@ -1,17 +1,84 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 
-const games = [
-  { id: 1, away: 'Kansas City Chiefs', home: 'Denver Broncos' },
-  { id: 2, away: 'Philadelphia Eagles', home: 'Dallas Cowboys' },
-  { id: 3, away: 'San Francisco 49ers', home: 'Seattle Seahawks' },
-  { id: 4, away: 'Baltimore Ravens', home: 'Cincinnati Bengals' },
-  { id: 5, away: 'Buffalo Bills', home: 'Miami Dolphins' },
-]
+const BALL_DONT_LIE_API_URL = 'https://api.balldontlie.io/v1/games'
+const BALL_DONT_LIE_API_KEY = import.meta.env.VITE_BALLDONTLIE_API_KEY
+
+const getLocalDateString = (date) => {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+const formatTipoffTime = (dateString) =>
+  new Date(dateString).toLocaleTimeString([], {
+    hour: 'numeric',
+    minute: '2-digit',
+  })
 
 function App() {
+  const [games, setGames] = useState([])
   const [picks, setPicks] = useState({})
   const [duplicateWarning, setDuplicateWarning] = useState('')
+  const [isLoadingGames, setIsLoadingGames] = useState(true)
+  const [gamesError, setGamesError] = useState('')
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    const fetchGames = async () => {
+      try {
+        setIsLoadingGames(true)
+        setGamesError('')
+
+        if (!BALL_DONT_LIE_API_KEY) {
+          throw new Error('Missing BallDontLie API key')
+        }
+
+        const today = getLocalDateString(new Date())
+        const requestUrl = `${BALL_DONT_LIE_API_URL}?dates[]=${today}`
+        const response = await fetch(requestUrl, {
+          headers: { Authorization: BALL_DONT_LIE_API_KEY },
+          signal: controller.signal,
+        })
+
+        if (!response.ok) {
+          throw new Error(`Failed to load games (${response.status})`)
+        }
+
+        const payload = await response.json()
+        const mappedGames = (payload?.data || [])
+          .map((game) => ({
+            id: game.id,
+            away: game.visitor_team?.full_name || 'Away Team',
+            home: game.home_team?.full_name || 'Home Team',
+            startTime: formatTipoffTime(game.date),
+            tipoffAt: game.date,
+          }))
+          .sort((left, right) => new Date(left.tipoffAt) - new Date(right.tipoffAt))
+
+        setGames(mappedGames)
+        setPicks({})
+      } catch (error) {
+        if (error.name === 'AbortError') {
+          return
+        }
+
+        if (error.message === 'Missing BallDontLie API key') {
+          setGamesError('Missing API key. Set VITE_BALLDONTLIE_API_KEY in your .env file.')
+        } else {
+          setGamesError('Could not load tonight\'s NBA games. Please try again.')
+        }
+      } finally {
+        setIsLoadingGames(false)
+      }
+    }
+
+    fetchGames()
+
+    return () => controller.abort()
+  }, [])
 
   const chooseWinner = (gameId, teamName) => {
     setDuplicateWarning('')
@@ -57,6 +124,10 @@ function App() {
   const usedConfidenceValues = Object.values(picks)
     .map((pick) => pick?.confidence)
     .filter(Boolean)
+  const confidenceValues = useMemo(
+    () => Array.from({ length: games.length }, (_, index) => index + 1),
+    [games.length],
+  )
 
   const assignments = games
     .map((game) => ({
@@ -77,16 +148,21 @@ function App() {
     <main className="app">
       <header className="app-header">
         <p className="tag">Neon Picks</p>
-        <h1>Tonight&apos;s NFL Games</h1>
+        <h1>Tonight&apos;s NBA Games</h1>
         <p className="subtitle">
-          Pick a winner, then assign unique confidence points (1-5).
+          Pick a winner, then assign unique confidence points (1-{games.length || 1}).
         </p>
       </header>
 
-      <section className="game-list" aria-label="NFL games tonight">
-        {games.map((game) => (
+      {isLoadingGames ? <p className="empty">Loading tonight&apos;s NBA games...</p> : null}
+      {gamesError ? <p className="warning">{gamesError}</p> : null}
+
+      <section className="game-list" aria-label="NBA games tonight">
+        {games.map((game, index) => (
           <article className="game-card" key={game.id}>
-            <p className="matchup-label">Game {game.id}</p>
+            <p className="matchup-label">
+              Game {index + 1} - {game.startTime}
+            </p>
             <div className="teams">
               {[game.away, game.home].map((team) => {
                 const isPicked = picks[game.id]?.winner === team
@@ -117,8 +193,10 @@ function App() {
                 }
                 disabled={!picks[game.id]?.winner}
               >
-                <option value="">Select 1-5</option>
-                {[1, 2, 3, 4, 5].map((value) => {
+                <option value="">
+                  Select 1-{confidenceValues.length || 1}
+                </option>
+                {confidenceValues.map((value) => {
                   const selectedForThisGame = picks[game.id]?.confidence === value
                   const isUsedByOtherGame =
                     usedConfidenceValues.includes(value) && !selectedForThisGame
@@ -138,6 +216,10 @@ function App() {
           </article>
         ))}
       </section>
+
+      {!isLoadingGames && !gamesError && games.length === 0 ? (
+        <p className="empty">No NBA games scheduled for tonight.</p>
+      ) : null}
 
       <section className="assignments" aria-label="Current confidence assignments">
         <h2>Current Point Assignments</h2>
